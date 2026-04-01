@@ -12,7 +12,17 @@ Each gate can be understood, debugged, and replaced independently.
 import json
 import subprocess
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass
+from pathlib import Path
+
+# Find tools in the same bin directory as the running Python interpreter.
+# This works whether running in a venv locally or with system Python in CI.
+_BIN = Path(sys.executable).parent
+
+
+def _tool(name: str) -> str:
+    candidate = _BIN / name
+    return str(candidate) if candidate.exists() else name
 
 
 @dataclass
@@ -36,7 +46,7 @@ def run(cmd: list[str]) -> tuple[int, str]:
 
 
 def check_lint() -> CheckResult:
-    code, output = run(["ruff", "check", "."])
+    code, output = run([_tool("ruff"), "check", "."])
     if code == 0:
         return CheckResult(
             name="lint",
@@ -47,14 +57,14 @@ def check_lint() -> CheckResult:
     return CheckResult(
         name="lint",
         verdict="fail",
-        summary=f"ruff: lint errors found",
+        summary="ruff: lint errors found",
         details=output,
         exit_code=code,
     )
 
 
 def check_types() -> CheckResult:
-    code, output = run(["mypy", "app", "gates", "--ignore-missing-imports"])
+    code, output = run([_tool("mypy"), "app", "gates", "--ignore-missing-imports"])
     if code == 0:
         return CheckResult(
             name="types",
@@ -72,7 +82,7 @@ def check_types() -> CheckResult:
 
 
 def check_tests() -> CheckResult:
-    code, output = run(["pytest", "--tb=short", "-q"])
+    code, output = run([_tool("pytest"), "--tb=short", "-q"])
     if code == 0:
         # Detect empty test suite — agents often skip writing tests
         if "no tests ran" in output or "collected 0 items" in output:
@@ -86,7 +96,7 @@ def check_tests() -> CheckResult:
         return CheckResult(
             name="tests",
             verdict="pass",
-            summary=f"pytest: all tests passed",
+            summary="pytest: all tests passed",
             details=output,
             exit_code=0,
         )
@@ -99,7 +109,7 @@ def check_tests() -> CheckResult:
     )
 
 
-def build_verdict(checks: list[CheckResult]) -> dict:
+def build_verdict(checks: list[CheckResult]) -> dict[str, object]:
     failed = [c for c in checks if c.verdict == "fail"]
     overall = "fail" if failed else "pass"
 

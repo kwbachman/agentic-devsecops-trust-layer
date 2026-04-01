@@ -7,10 +7,10 @@ The point is not the app — it's the pipeline that evaluates changes to it.
 """
 
 import logging
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
-from typing import AsyncGenerator
 
-from fastapi import FastAPI, HTTPException, status
+from fastapi import FastAPI
 
 from app.routes import health, tasks
 
