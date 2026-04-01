@@ -1,0 +1,12 @@
+{
+  "_comment": "Agent trust scores. Updated by trust-score-update.yml after each merged PR.",
+  "_schema": {
+    "agent_id": "string — unique identifier for the agent (e.g. 'claude-code', 'copilot')",
+    "score": "float 0.0–1.0 — current trust score",
+    "prs_evaluated": "int — total PRs run through the gauntlet",
+    "prs_passed": "int — PRs where all gates passed",
+    "first_seen": "ISO8601 timestamp",
+    "last_seen": "ISO8601 timestamp"
+  },
+  "agents": {}
+}

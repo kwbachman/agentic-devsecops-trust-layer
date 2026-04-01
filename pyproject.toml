@@ -1,0 +1,48 @@
+[project]
+name = "agentic-devsecops-trust-layer"
+version = "0.1.0"
+description = "AI code trust layer — CI pipeline for autonomous evaluation of AI-generated code"
+requires-python = ">=3.11"
+
+dependencies = [
+    "fastapi>=0.111.0",
+    "uvicorn[standard]>=0.29.0",
+    "pydantic>=2.7.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2.0",
+    "httpx>=0.27.0",          # TestClient dependency
+    "ruff>=0.4.0",
+    "mypy>=1.10.0",
+]
+gates = [
+    "anthropic>=0.26.0",      # Gate 3: intent verification
+]
+
+# --- ruff ---
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+]
+ignore = []
+
+# --- mypy ---
+[tool.mypy]
+python_version = "3.11"
+strict = true
+ignore_missing_imports = true
+
+# --- pytest ---
+[tool.pytest.ini_options]
+testpaths = ["app/tests"]

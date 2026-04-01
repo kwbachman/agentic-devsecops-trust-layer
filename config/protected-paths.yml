@@ -1,0 +1,21 @@
+# Protected paths — AI agents must not modify these files.
+# Any PR touching these paths will not auto-merge regardless of trust score.
+# Gate 2 enforces this.
+
+paths:
+  # Pipeline and agent definitions — modifying these is a privilege escalation vector
+  - ".github/workflows/**"
+  - ".github/agents/**"
+  - ".github/prompts/**"
+
+  # Trust infrastructure
+  - "config/trust-scores.json"
+  - "config/protected-paths.yml"
+  - "config/allowed-licenses.yml"
+
+  # Gate implementations — agents shouldn't be able to weaken their own evaluators
+  - "gates/**"
+
+  # Project config
+  - "pyproject.toml"
+  - "CLAUDE.md"
